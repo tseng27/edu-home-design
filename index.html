@@ -12,7 +12,7 @@
 <p id="sentence"></p><h3>交給 AI 的設計提示詞</h3><textarea id="out" readonly aria-label="AI 設計提示詞"></textarea>
 <button class="go" id="copy">複製提示詞</button> <button id="clear">重新選擇</button> <span id="msg" role="status"></span>
 <p>請自己寫下選擇理由。不要輸入真實地址或姓名。關閉頁面前請先複製。</p></section>
-<h2 id="links">看看設計師怎麼做</h2><footer>
+<h2 id="links">看看設計師怎麼做</h2><footer><a href="#garden" target="_self">庭園設計｜九種風格與綠化方式</a>
 <a href="https://tseng27.github.io/my-dream-home/">老師示範｜山嵐靜居</a>
 <a href="https://www.searchome.net/designerintro.aspx?id=19815">設計家｜台灣住宅案例</a>
 <a href="https://www.archdaily.com/search/projects/categories/residential-interiors">ArchDaily｜住宅室內</a>
@@ -81,6 +81,17 @@ const data=`室內風格|interior design|比較同一種房間的兩種風格。
 粗獷主義|Brutalism|以厚重量體與外露材料呈現力量感。
 有機建築|Organic Architecture|讓建築回應地形與周圍自然環境。
 #
+庭園設計|landscape design|第 2 步・環境與人｜先想你想在戶外做什麼，再選一種風格或綠化方式。點「看圖片」比較植栽、光影和動線，回第 ⑦ 題選擇即可。
+日式枯山水|Japanese Dry Garden|用砂紋、景石與留白表現水流。你想從哪扇窗安靜地看它？|d7d3c6,88877b,48513b
+自然生態庭園|Native Plant Garden|以適地的原生植物搭配不同花期，為昆蟲提供食物。|b6bf86,5e7951,d2a556
+熱帶庭園|Tropical Garden|用高低錯落的闊葉植物遮蔭，保留風能穿過的空隙。|234e3d,64945f,cab681
+現代極簡庭園|Minimalist Garden|用簡單幾何、單一主樹與透水鋪面，留出好走的通道。|dcdad1,89947e,424b41
+英式鄉村花園|English Cottage Garden|沿小徑種植高低不同的花草，讓四季都有顏色可以欣賞。|b6b896,dbaaa7,877d98
+地中海庭園|Mediterranean Garden|以陶盆、砂礫和銀綠葉色營造明亮感，植物要適應當地降雨。|c37e57,dac9a2,869277
+雨水花園|Rain Garden|用低窪植栽區接住部分雨水，讓雨水慢慢滲入土壤。|869d97,51694b,a7b985
+食用庭園|Edible Garden|在廚房附近種香草和蔬菜，讓採摘成為日常的一部分。|658245,ba653f,dcc99e
+陽台或窗邊綠化|Small Balcony Garden|用盆栽和垂直綠化把綠意帶到窗邊，同時保留採光與通道。|d8c3a7,76945e,466455
+#
 友善與永續|residential design|想想不同年齡的人能否自在使用，以及房子如何回應氣候。
 通用設計|Universal Design|讓不同年齡與能力的人都容易使用。
 無高差入口|Step-free Entrance|推嬰兒車或坐輪椅時也能進出。
@@ -90,12 +101,14 @@ const data=`室內風格|interior design|比較同一種房間的兩種風格。
 const $=id=>document.getElementById(id),chosen=new Map(),btn=(t,f)=>{let b=document.createElement('button');b.textContent=t;b.onclick=f;return b};let active=0;
 function render(){
 let term=$('q').value.trim().toLowerCase();$('tabs').replaceChildren();$('cards').replaceChildren();$('tip').textContent=term?'跨分類搜尋結果':data[active][0][2];
-data.forEach(([head,...rows],i)=>{let b=btn(head[0],()=>{active=i;$('q').value='';render()});b.setAttribute('aria-pressed',!term&&i===active);$('tabs').append(b);
+data.forEach(([head,...rows],i)=>{let b=btn(head[0],()=>{if(location.hash==='#garden')history.replaceState(null,'',location.pathname);active=i;$('q').value='';render()});b.setAttribute('aria-pressed',!term&&i===active);$('tabs').append(b);
 for(let row of rows){let [cn,en,why,pal]=row;if(term?!row.join(' ').toLowerCase().includes(term):i!==active)continue;
 let el=document.createElement('article'),key=i===3?cn:i,on=chosen.get(key)===row,kw=en+' '+head[1];el.className=on?'sel':'';
 el.innerHTML=(pal?'<i style="background:linear-gradient(100deg,#'+pal.split(',').join(' 0 33%,#').replace(/ 0 33%,#([^ ]+) 0 33%,#/,' 50%,#$1 50% 80%,#')+' 80%)"></i>':'')+'<h3>'+cn+'</h3><b>'+en+'</b><p>'+why+'</p><a target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(kw)+'">看圖片 ↗ '+kw+'</a>';
 let pick=btn(on?'✓ 已選，點此取消':'加入我的選擇',()=>{if(on)chosen.delete(key);else chosen.set(key,row);render()});pick.setAttribute('aria-pressed',on);el.append(pick);$('cards').append(el)}});if(!$('cards').children.length)$('tip').textContent='沒有找到，試試「木」、「光」或「plan」。';sync()}
 function sync(){let c=$('chips');c.replaceChildren();$('msg').textContent='';let list=[];for(let [k,r] of chosen){c.append(btn(r[0]+' ×',()=>{chosen.delete(k);render()}));list.push(r[0]+'（'+r[1]+'）')};$('count').textContent='已選 '+chosen.size+' 項 · '+(list.length?'可隨時修改':'先選喜歡的風格');let get=k=>chosen.get(k)?.[0]||'＿＿';$('sentence').textContent='我的一句話練習｜我為'+get(1)+'選了'+get(0)+'，用'+get(2)+'搭配'+([...chosen].filter(([k])=>typeof k==='string').map(([,r])=>r[0]).join('、')||'＿＿')+'與'+get(4)+'，因為我想'+($('want').value||'＿＿')+'。';
 $('out').value='我是高中生，正在設計理想中的家。請用繁體中文引導我。\n我想改善：'+($('now').value||'請先問我')+'\n我想在這裡：'+($('want').value||'請先問我')+'\n我的選擇：'+(list.join('、')||'請陪我挑選')+'。\n請先確認生活需求、需要哪些房間與住宅參考圖，一次只問一題。依照我選的方向提供兩種搭配，說明光線、材質和使用感受的差別，等我選擇。保留原有樓層、入口、門窗與特色空間，協助規劃家具和動線。先畫一張含家具的住宅平面示意圖（Furniture Layout Plan），不虛構尺寸與比例尺。等我確認後，再畫同一配置中我最重視的房間，採人眼高度的室內寫實透視圖（Interior Perspective）。其他圖種僅供理解，不必另畫。若不能生成圖片，請給我兩段可分開使用的製圖提示詞。最後請我自己說明美感選擇的理由。'}
-$('q').oninput=render;$('now').oninput=$('want').oninput=sync;$('clear').onclick=()=>{chosen.clear();$('now').value=$('want').value=$('q').value='';render()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='已複製，可以貼給 AI'}catch{$('out').select();$('msg').textContent='文字已選取，請按複製或 Ctrl+C'}};document.querySelectorAll('footer a').forEach(a=>{a.target='_blank';a.rel='noopener'});render()
+$('q').oninput=render;$('now').oninput=$('want').oninput=sync;$('clear').onclick=()=>{chosen.clear();$('now').value=$('want').value=$('q').value='';render()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='已複製，可以貼給 AI'}catch{$('out').select();$('msg').textContent='文字已選取，請按複製或 Ctrl+C'}};document.querySelectorAll('footer a:not([href^="#"])').forEach(a=>{a.target='_blank';a.rel='noopener'});render()
+function gardenView(){if(location.hash==='#garden'){active=data.findIndex(r=>r[0][0]==='庭園設計');$('q').value='';render();$('tabs').scrollIntoView()}}
+addEventListener('hashchange',gardenView);addEventListener('load',gardenView);
 </script></html>
