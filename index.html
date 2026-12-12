@@ -4,12 +4,13 @@
 header .author-mark{display:grid;text-align:right;line-height:1.4;color:#53665f;font-size:12px;white-space:nowrap}header .author-mark span{font-size:11px}header{gap:12px;flex-wrap:wrap}header>:nth-child(2){margin-left:auto}@media(max-width:620px){header .author-mark{margin-left:auto}header>:nth-child(2){order:3;width:100%;text-align:right}}</style>
 <header><strong>屏北高中　藝術生活</strong><div><a href="#links">案例</a><a href="#make">我的選擇</a></div><span class="author-mark">曾國正<span lang="en">tseng kuo cheng</span></span></header>
 <main><section><small>310　／　HOME DESIGN　＋　雙語圖鑑</small><h1>我理想中的家</h1><p>想想每天回家後最想待的角落。試著比較兩種風格，再決定要把哪一種光線、色彩與材料帶進你的生活。</p>
-<details><summary>第 3 欄怎麼做？</summary>點選「室內風格」看圖片，再選空間、配色、材質與光線。按下方「整理選擇」，複製提示詞給 AI，附上原有草圖或外觀圖。只交家具平面圖、室內效果圖各一張，加一句自己的理由。其他分類自由探索。</details></section>
+<details><summary>第 3 欄怎麼做？</summary>點選「室內風格」看圖片，再選空間、配色、材質與光線。按下方「整理選擇」，複製提示詞給 AI，模式 A 附草圖或外觀圖，模式 B 附確認過的家具平面圖。只交家具平面圖、室內效果圖各一張，加一句自己的理由。其他分類自由探索。</details></section>
+<section id="modes"><h2>你做到哪裡了？</h2><nav aria-label="選擇設計進度"><button id="modeA">A　還沒有平面圖</button><button id="modeB">B　已有平面圖</button></nav><p id="guideMode" role="status"></p><label>最重要的空間（可直接填或從「空間用途」選擇）<input id="roomName" placeholder="例如：一樓客廳＋閱讀區"></label></section>
 <input id="q" type="search" placeholder="搜尋中英文，例如 採光、平面圖、Japandi" aria-label="搜尋中英文專業用語"><nav id="tabs"></nav><p id="tip"></p><div id="cards" class="grid"></div>
 <section id="make"><small>MY DESIGN　／　第 3 欄</small><h2>我的美感選擇</h2><div id="chips"></div>
 <label>現在的空間，哪一點讓你想改變？<input id="now" placeholder="例如：傍晚看書時，窗外的光會刺眼"></label>
 <label>未來想在這裡做什麼？<input id="want" placeholder="例如：坐在窗邊閱讀，抬頭就能看見山"></label>
-<p id="sentence"></p><h3>交給 AI 的設計提示詞</h3><textarea id="out" readonly aria-label="AI 設計提示詞"></textarea>
+<p id="sentence"></p><h3 id="modeTitle"></h3><a href="#modes">切換模式或修改房間 ↑</a><textarea id="out" readonly aria-label="AI 設計提示詞"></textarea>
 <button class="go" id="copy">複製提示詞</button> <button id="clear">重新選擇</button> <span id="msg" role="status"></span>
 <p>請自己寫下選擇理由。不要輸入真實地址或姓名。關閉頁面前請先複製。</p></section>
 <h2 id="links">看看設計師怎麼做</h2><footer><a href="#garden" target="_self">庭園設計｜九種風格與綠化方式</a>
@@ -106,9 +107,16 @@ for(let row of rows){let [cn,en,why,pal]=row;if(term?!row.join(' ').toLowerCase(
 let el=document.createElement('article'),key=i===3?cn:i,on=chosen.get(key)===row,kw=en+' '+head[1];el.className=on?'sel':'';
 el.innerHTML=(pal?'<i style="background:linear-gradient(100deg,#'+pal.split(',').join(' 0 33%,#').replace(/ 0 33%,#([^ ]+) 0 33%,#/,' 50%,#$1 50% 80%,#')+' 80%)"></i>':'')+'<h3>'+cn+'</h3><b>'+en+'</b><p>'+why+'</p><a target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(kw)+'">看圖片 ↗ '+kw+'</a>';
 let pick=btn(on?'✓ 已選，點此取消':'加入我的選擇',()=>{if(on)chosen.delete(key);else chosen.set(key,row);render()});pick.setAttribute('aria-pressed',on);el.append(pick);$('cards').append(el)}});if(!$('cards').children.length)$('tip').textContent='沒有找到，試試「木」、「光」或「plan」。';sync()}
-function sync(){let c=$('chips');c.replaceChildren();$('msg').textContent='';let list=[];for(let [k,r] of chosen){c.append(btn(r[0]+' ×',()=>{chosen.delete(k);render()}));list.push(r[0]+'（'+r[1]+'）')};$('count').textContent='已選 '+chosen.size+' 項 · '+(list.length?'可隨時修改':'先選喜歡的風格');let get=k=>chosen.get(k)?.[0]||'＿＿';$('sentence').textContent='我的一句話練習｜我為'+get(1)+'選了'+get(0)+'，用'+get(2)+'搭配'+([...chosen].filter(([k])=>typeof k==='string').map(([,r])=>r[0]).join('、')||'＿＿')+'與'+get(4)+'，因為我想'+($('want').value||'＿＿')+'。';
-$('out').value='我是高中生，正在設計理想中的家。請用繁體中文引導我。\n我想改善：'+($('now').value||'請先問我')+'\n我想在這裡：'+($('want').value||'請先問我')+'\n我的選擇：'+(list.join('、')||'請陪我挑選')+'。\n請先確認生活需求、需要哪些房間與住宅參考圖，一次只問一題。依照我選的方向提供兩種搭配，說明光線、材質和使用感受的差別，等我選擇。保留原有樓層、入口、門窗與特色空間，協助規劃家具和動線。先畫一張含家具的住宅平面示意圖（Furniture Layout Plan），不虛構尺寸與比例尺。等我確認後，再畫同一配置中我最重視的房間，採人眼高度的室內寫實透視圖（Interior Perspective）。其他圖種僅供理解，不必另畫。若不能生成圖片，請給我兩段可分開使用的製圖提示詞。最後請我自己說明美感選擇的理由。'}
-$('q').oninput=render;$('now').oninput=$('want').oninput=sync;$('clear').onclick=()=>{chosen.clear();$('now').value=$('want').value=$('q').value='';render()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='已複製，可以貼給 AI'}catch{$('out').select();$('msg').textContent='文字已選取，請按複製或 Ctrl+C'}};document.querySelectorAll('footer a:not([href^="#"])').forEach(a=>{a.target='_blank';a.rel='noopener'});render()
+let hasPlan=new URLSearchParams(location.search).get('mode')==='B';
+function modeSync(){
+$('modeA').setAttribute('aria-pressed',String(!hasPlan));$('modeB').setAttribute('aria-pressed',String(hasPlan));
+$('modeTitle').textContent=hasPlan?'B｜室內效果圖提示詞':'A｜平面配置與室內效果圖提示詞';
+$('guideMode').textContent=hasPlan?'在原本的 AI 對話附上已確認的平面圖。選好室內美感後，直接製作一張室內效果圖。':'準備第 2 步的草圖或外觀圖。先請 AI 畫家具平面圖，確認後再畫室內效果圖。'}
+$('modeA').onclick=()=>{hasPlan=false;sync()};$('modeB').onclick=()=>{hasPlan=true;sync()};$('roomName').oninput=sync;
+function sync(){modeSync();let c=$('chips');c.replaceChildren();$('msg').textContent='';let list=[];for(let [k,r] of chosen){c.append(btn(r[0]+' ×',()=>{chosen.delete(k);render()}));if(!(k===1&&$('roomName').value.trim())&&!(hasPlan&&k===5))list.push(r[0]+'（'+r[1]+'）')};$('count').textContent='已選 '+chosen.size+' 項 · '+(list.length?'可隨時修改':'先選喜歡的風格');let get=k=>(k===1&&$('roomName').value.trim())||chosen.get(k)?.[0]||'＿＿';$('sentence').textContent='我的一句話練習｜我為'+get(1)+'選了'+get(0)+'，用'+get(2)+'搭配'+([...chosen].filter(([k])=>typeof k==='string').map(([,r])=>r[0]).join('、')||'＿＿')+'與'+get(4)+'，因為我想'+($('want').value||'＿＿')+'。';
+const room=$('roomName').value.trim()||chosen.get(1)?.[0]||'請先問我樓層與房間';
+$('out').value='主要空間：'+room+'。\n我是高中生，正在設計理想中的家。請用繁體中文引導我。\n我想改善：'+($('now').value||'請先問我')+'\n我想在這裡：'+($('want').value||'請先問我')+'\n我的選擇：'+(list.join('、')||'請陪我挑選')+'。\n'+(hasPlan?'我已有確認過的住宅家具平面圖，請以本次附圖為準，只生成上述空間的一張室內寫實效果圖（Interior Perspective），不要重畫平面圖。若缺圖、樓層或位置不清楚，先問我，別自行猜測。保留原有方位、門窗、牆面、家具相對位置、通道和相鄰空間。依我的美感選擇處理色彩、材質與光線。鏡頭位於室內，視高約 1.5 公尺，水平廣角，垂直線保持垂直，16:9 橫幅，不加文字、人物或拼貼。若無法出圖，提供一段可直接使用的室內效果圖提示詞。最後請我對照平面圖檢查動線，自己說明喜歡的理由。':'請先確認生活需求、需要哪些房間與住宅參考圖，一次只問一題。依照我選的方向提供兩種搭配，說明光線、材質和使用感受的差別，等我選擇。保留原有樓層、入口、門窗與特色空間，協助規劃家具和動線。先畫一張含家具的住宅平面示意圖（Furniture Layout Plan），不虛構尺寸與比例尺。等我確認後，再畫同一配置中我最重視的房間，採人眼高度的室內寫實透視圖（Interior Perspective）。其他圖種僅供理解，不必另畫。若不能生成圖片，請給我兩段可分開使用的製圖提示詞。最後請我自己說明美感選擇的理由。')}
+$('q').oninput=render;$('now').oninput=$('want').oninput=sync;$('clear').onclick=()=>{chosen.clear();$('roomName').value='';$('now').value=$('want').value=$('q').value='';render()};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='已複製，可以貼給 AI'}catch{$('out').select();$('msg').textContent='文字已選取，請按複製或 Ctrl+C'}};document.querySelectorAll('footer a:not([href^="#"])').forEach(a=>{a.target='_blank';a.rel='noopener'});render()
 function gardenView(){if(location.hash==='#garden'){active=data.findIndex(r=>r[0][0]==='庭園設計');$('q').value='';render();$('tabs').scrollIntoView()}}
 addEventListener('hashchange',gardenView);addEventListener('load',gardenView);
 </script></html>
